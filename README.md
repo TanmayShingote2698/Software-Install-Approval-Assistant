@@ -54,8 +54,6 @@ Stop each service with `Ctrl+C` in its terminal.
 
 ## H. Screenshots or demo
 
-No screenshots are currently included in the repository. Run the application using the instructions above to view the live dashboard. The dashboard includes an overview, request submission, request history, pending reviews, request details and audit history, and the nine-scenario evaluation results.
-
 The nine official scenarios can also be evaluated from the project directory:
 
 ```powershell
@@ -63,6 +61,21 @@ python evaluate.py
 ```
 
 The generated report is saved to `reports/evaluation_results.json`.
+
+### ScreenShots
+1. Main Page
+<img width="958" height="441" alt="image" src="https://github.com/user-attachments/assets/8dc08c4b-c55a-4d3d-8965-48a759113fd8" />
+2. Recent Requests
+<img width="955" height="443" alt="image" src="https://github.com/user-attachments/assets/1b6474cc-389c-432c-98b8-110412f32be6" />
+3. Decision Distribution
+<img width="950" height="437" alt="image" src="https://github.com/user-attachments/assets/f94d728e-d9d9-4de8-912d-a60d0647680f" />
+4. Nine Official Scenarios
+<img width="957" height="438" alt="image" src="https://github.com/user-attachments/assets/b4b82f88-ac7c-4c72-9725-be463c0360d2" />
+<img width="956" height="445" alt="image" src="https://github.com/user-attachments/assets/3e2dfbc4-4453-48fd-a343-0e5d7e0a241c" />
+6. New Software Installation Request
+<img width="950" height="440" alt="image" src="https://github.com/user-attachments/assets/acd8eff7-79ea-4282-b7fd-5f56f8fcce4b" />
+7. Software Install Approval
+<img width="959" height="437" alt="image" src="https://github.com/user-attachments/assets/0138d9d7-9d4e-40c9-8a9e-a7babd0dbb5e" />
 
 ## Additional implementation information
 
