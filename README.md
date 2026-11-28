@@ -111,7 +111,7 @@ The generated report is saved to `reports/evaluation_results.json`.
 
 ### Assessment and policy
 
-The deterministic risk engine calculates a 0-100 score using configurable weights for untrusted source, outdated version, risky capabilities, department mismatch, and suspicious or insufficient justification. Risk levels are LOW (0-24), MEDIUM (25-49), HIGH (50-74), and CRITICAL (75-100).
+The risk engine calculates a 0-100 score using configurable weights for untrusted source, outdated version, risky capabilities, department mismatch, suspicious or insufficient justification, and current NVD vulnerability candidates. CVSS severity contributes up to 40 points. Risk levels are LOW (0-24), MEDIUM (25-49), HIGH (50-74), and CRITICAL (75-100).
 
 The policy engine makes the final decision independently of the score. Banned software is rejected, while unknown software and unverified sources require review. Employee justification is treated as untrusted input and cannot change the policy.
 
@@ -121,7 +121,9 @@ SQLite stores software requests, assessments, audit entries, and reviewer overri
 
 ### External intelligence and limitations
 
-This assessment build uses local policy metadata and does not claim live vendor, GitHub, Homebrew, or vulnerability-database verification. If critical information is not verified, the system follows its configured safe review path rather than assuming the software is safe. SQLite and the demo reviewer authentication are intended for local assessment use, not production-scale deployment.
+Each assessment of software already present in the local registry queries the NIST National Vulnerability Database (NVD) CVE API using only that registered product name; employee-supplied versions, justifications, and unregistered software names are not sent externally. CVSS scores from returned keyword candidates add quantified risk and appear with their CVE IDs in the evidence. Any candidate requires human review. NVD keyword matches are indicators only; they do not prove that a CVE applies to a particular package or version. No matches do not prove software is vulnerability-free. If the NVD service is unavailable, the assessment adds risk and requires manual review. Results are cached in memory for 15 minutes by default (`INTELLIGENCE_CACHE_TTL_SECONDS`); an optional `NVD_API_KEY` raises the NVD request rate limit. Configure `INTELLIGENCE_TIMEOUT_SECONDS` to adjust the request timeout.
+
+Installation-source allowlisting and software identity still use the local organisation policy; the system does not yet verify installer signatures or vendor download URLs. SQLite and reviewer-token authentication are intended for local assessment use, not production-scale deployment.
 
 ### Tests
 

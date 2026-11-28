@@ -15,10 +15,26 @@ def load_policy():
     try:
         with open(path, "r", encoding="utf-8") as handle:
             policy = json.load(handle)
-        required = {"allowed_software", "restricted_software", "banned_software", "trusted_sources", "weights", "departments"}
+        required = {
+            "allowed_software",
+            "restricted_software",
+            "banned_software",
+            "trusted_sources",
+            "weights",
+            "departments",
+            "nvd_products",
+        }
         if not required.issubset(policy):
             raise ValueError("Policy is missing required sections")
-        if set(policy["weights"]) != {"untrusted_source", "outdated_version", "high_risk_capabilities", "department_mismatch", "suspicious_justification"}:
+        if set(policy["weights"]) != {
+            "untrusted_source",
+            "outdated_version",
+            "high_risk_capabilities",
+            "department_mismatch",
+            "suspicious_justification",
+            "known_vulnerability",
+            "external_intelligence_unavailable",
+        }:
             raise ValueError("Policy has invalid risk weights")
         return policy
     except Exception as exc:

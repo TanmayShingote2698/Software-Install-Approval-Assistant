@@ -16,6 +16,31 @@ class RiskEngine:
         else:
             factors["untrusted_source"] = 0
 
+        if intelligence.get("vulnerability_status") != "AVAILABLE":
+            factors["external_intelligence_unavailable"] = self.weights["external_intelligence_unavailable"]
+            findings.append("Current vulnerability intelligence is unavailable; a human review is required.")
+        else:
+            factors["external_intelligence_unavailable"] = 0
+
+        vulnerabilities = intelligence.get("vulnerabilities", [])
+        cvss_scores = [item["cvss"] for item in vulnerabilities if isinstance(item.get("cvss"), (int, float))]
+        if cvss_scores:
+            max_cvss = max(cvss_scores)
+            vulnerability_points = min(
+                self.weights["known_vulnerability"],
+                max(1, round(max_cvss / 10 * self.weights["known_vulnerability"])),
+            )
+            factors["known_vulnerability"] = vulnerability_points
+            findings.append(
+                f"NVD keyword candidates have a maximum CVSS score of {max_cvss:.1f}; "
+                f"added {vulnerability_points} risk points pending applicability verification."
+            )
+        elif vulnerabilities:
+            factors["known_vulnerability"] = min(10, self.weights["known_vulnerability"])
+            findings.append("NVD returned unscored CVE candidates; added conservative risk pending review.")
+        else:
+            factors["known_vulnerability"] = 0
+
         outdated = False
         chrome_rule = self.policy.get("version_rules", {}).get("google chrome")
         if name == "google chrome" and request.version.lower() not in {"latest", "115", "116", "117", "118", "119", "120", "121", "122", "123", "124", "125", "126", "127", "128", "129", "130", "131", "132", "133", "134", "135", "136", "137", "138", "139", "140", "141", "142", "143", "144", "145"}:
@@ -64,7 +89,7 @@ class RiskEngine:
         else:
             factors["suspicious_justification"] = 0
 
-        score = sum(factors.values())
+        score = min(100, sum(factors.values()))
         evidence.extend(intelligence["evidence"])
         evidence.append("Deterministic risk factors: " + ", ".join(f"{k}={v}" for k, v in factors.items()))
         if score <= 24:

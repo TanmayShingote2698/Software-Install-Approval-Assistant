@@ -2,11 +2,21 @@ import os
 os.environ["DATABASE_URL"] = "sqlite:///./test_api.db"
 os.environ["SECURITY_POLICY_PATH"] = "config/security_policy.json"
 from fastapi.testclient import TestClient
-from backend.main import app
+from backend.main import app, assessment_service
 
 client = TestClient(app)
 
-def test_health_and_request_persistence():
+def fake_intelligence(software_name, source, version):
+    return {
+        "status": "VERIFIED",
+        "official_source": source == "Homebrew",
+        "evidence": ["NVD mock returned no CVE candidates."],
+        "vulnerability_status": "AVAILABLE",
+        "vulnerabilities": [],
+    }
+
+def test_health_and_request_persistence(monkeypatch):
+    monkeypatch.setattr(assessment_service.intelligence, "verify", fake_intelligence)
     assert client.get("/health").json()["status"] == "healthy"
     created = client.post("/api/requests", json={"employee_name": "Employee", "department": "Engineering", "software_name": "Visual Studio Code", "version": "Latest", "installation_source": "Homebrew", "justification": "Python development environment."})
     assert created.status_code == 201
@@ -23,7 +33,8 @@ def test_health_and_request_persistence():
     assert dashboard.status_code == 200
     assert any(row["id"] == request_id and row["decision"] == "APPROVED" for row in dashboard.json()["recent_requests"])
 
-def test_authorised_override_preserves_audit_history():
+def test_authorised_override_preserves_audit_history(monkeypatch):
+    monkeypatch.setattr(assessment_service.intelligence, "verify", fake_intelligence)
     os.environ["REVIEWER_TOKEN"] = "dev-reviewer-token"
     created = client.post("/api/requests", json={"employee_name": "Reviewer Employee", "department": "Engineering", "software_name": "Visual Studio Code", "version": "Latest", "installation_source": "Homebrew", "justification": "Required Python development editor."})
     request_id = created.json()["id"]

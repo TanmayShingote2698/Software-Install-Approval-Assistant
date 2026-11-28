@@ -25,6 +25,16 @@
     "Wireshark's site": ["wireshark.org"],
     "Notepad++ official site": ["notepad-plus-plus.org"]
   },
+  "nvd_products": {
+    "visual studio code": "microsoft:visual_studio_code",
+    "google chrome": "google:chrome",
+    "docker desktop": "docker:docker_desktop",
+    "wireshark": "wireshark:wireshark",
+    "notepad++": "notepad-plus-plus:notepad-plus-plus",
+    "anydesk": "anydesk:anydesk",
+    "qbittorrent": "qbittorrent:qbittorrent",
+    "tor browser": "torproject:tor_browser"
+  },
   "departments": ["Engineering", "Finance", "Sales", "HR", "Network Engineering", "Marketing"],
   "software_capabilities": {
     "anydesk": ["REMOTE_ACCESS", "ADMINISTRATIVE_PRIVILEGES"],
@@ -39,7 +49,9 @@
     "outdated_version": 25,
     "high_risk_capabilities": 25,
     "department_mismatch": 10,
-    "suspicious_justification": 10
+    "suspicious_justification": 10,
+    "known_vulnerability": 40,
+    "external_intelligence_unavailable": 10
   },
   "mandatory_rejections": [
     "BANNED_SOFTWARE",

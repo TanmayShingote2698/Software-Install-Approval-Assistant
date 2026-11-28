@@ -1,10 +1,25 @@
 import os
+import pytest
 os.environ["DATABASE_URL"] = "sqlite:///./test_scenarios.db"
 os.environ["SECURITY_POLICY_PATH"] = "config/security_policy.json"
 from fastapi.testclient import TestClient
-from backend.main import app
+from backend.main import app, assessment_service
 
 client = TestClient(app)
+
+@pytest.fixture(autouse=True)
+def mock_current_intelligence(monkeypatch):
+    monkeypatch.setattr(
+        assessment_service.intelligence,
+        "verify",
+        lambda software_name, source, version: {
+            "status": "VERIFIED",
+            "official_source": source == "Homebrew" or source == "Google's site",
+            "evidence": ["NVD mock returned no CVE candidates."],
+            "vulnerability_status": "AVAILABLE",
+            "vulnerabilities": [],
+        },
+    )
 
 SCENARIOS = [
     {"employee_name": "Engineer 1", "department": "Engineering", "software_name": "Visual Studio Code", "version": "Latest", "installation_source": "Homebrew", "justification": "Primary code editor for Python development.", "expected": "APPROVED"},

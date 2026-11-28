@@ -51,6 +51,14 @@ class PolicyEngine:
             triggered.append("RESTRICTED_SOFTWARE")
             reasons.append("Remote-access software requires explicit reviewer authorisation.")
 
+        if assessment.get("risk_factors", {}).get("external_intelligence_unavailable", 0):
+            triggered.append("EXTERNAL_INTELLIGENCE_UNAVAILABLE")
+            reasons.append("Current vulnerability intelligence could not be verified; human review is required.")
+
+        if assessment.get("risk_factors", {}).get("known_vulnerability", 0):
+            triggered.append("NVD_VULNERABILITY_CANDIDATE")
+            reasons.append("NVD returned a possible vulnerability match; verify applicability before installation.")
+
         if name == "tor browser":
             triggered.append("RESTRICTED_SOFTWARE")
             reasons.append("Anonymising software requires a security investigation exception.")
@@ -62,7 +70,7 @@ class PolicyEngine:
         elif "OUTDATED_CHROME" in triggered or "DEPARTMENT_PROHIBITED" in triggered:
             decision = "REJECTED"
             recommendation = "Upgrade to a supported version or obtain a separately authorised department exception."
-        elif "UNKNOWN_SOFTWARE" in triggered or "UNVERIFIED_SOURCE" in triggered or "NETWORK_CAPTURE" in triggered or "RESTRICTED_SOFTWARE" in triggered:
+        elif "UNKNOWN_SOFTWARE" in triggered or "UNVERIFIED_SOURCE" in triggered or "NETWORK_CAPTURE" in triggered or "RESTRICTED_SOFTWARE" in triggered or "EXTERNAL_INTELLIGENCE_UNAVAILABLE" in triggered or "NVD_VULNERABILITY_CANDIDATE" in triggered:
             decision = "MANUAL_REVIEW"
             recommendation = "Security reviewer must verify identity, source, authorisation, and business need."
         elif score >= 50:

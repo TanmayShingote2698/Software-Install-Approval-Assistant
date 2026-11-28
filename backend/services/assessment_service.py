@@ -9,7 +9,11 @@ class AssessmentService:
         self.policy_engine = PolicyEngine(policy)
 
     def assess(self, request):
-        intelligence = self.intelligence.verify(request.software_name, request.installation_source)
+        intelligence = self.intelligence.verify(
+            request.software_name,
+            request.installation_source,
+            request.version,
+        )
         assessment = self.risk_engine.calculate(request, intelligence)
         policy_result = self.policy_engine.decide(request, assessment)
         return {
