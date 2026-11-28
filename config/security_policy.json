@@ -1,0 +1,62 @@
+{
+  "policy_version": "1.0",
+  "allowed_software": {
+    "visual studio code": {"publisher": "Microsoft", "official_sources": ["Homebrew", "Microsoft's site"], "max_risk": 49},
+    "google chrome": {"publisher": "Google", "official_sources": ["Google's site", "Homebrew"], "max_risk": 49},
+    "docker desktop": {"publisher": "Docker", "official_sources": ["Homebrew", "Docker's site"], "max_risk": 49},
+    "wireshark": {"publisher": "Wireshark Foundation", "official_sources": ["Homebrew", "Wireshark's site"], "max_risk": 49},
+    "notepad++": {"publisher": "Notepad++", "official_sources": ["Notepad++ official site"], "max_risk": 49}
+  },
+  "restricted_software": {
+    "anydesk": {"required_department": "Engineering", "requires_authorisation": true, "max_risk": 49},
+    "wireshark": {"department_exceptions": ["Network Engineering"], "max_risk": 49},
+    "docker desktop": {"allowed_departments": ["Engineering"], "max_risk": 49}
+  },
+  "banned_software": {
+    "qbittorrent": "Peer-to-peer file sharing is prohibited on managed endpoints.",
+    "tor browser": "Anonymising software is prohibited outside an explicitly approved security investigation."
+  },
+  "trusted_sources": ["Homebrew", "Microsoft's site", "Google's site", "Docker's site", "Wireshark's site", "Notepad++ official site"],
+  "official_domains": {
+    "Homebrew": ["brew.sh", "formulae.brew.sh"],
+    "Microsoft's site": ["microsoft.com", "code.visualstudio.com"],
+    "Google's site": ["google.com", "chrome.google.com"],
+    "Docker's site": ["docker.com"],
+    "Wireshark's site": ["wireshark.org"],
+    "Notepad++ official site": ["notepad-plus-plus.org"]
+  },
+  "departments": ["Engineering", "Finance", "Sales", "HR", "Network Engineering", "Marketing"],
+  "software_capabilities": {
+    "anydesk": ["REMOTE_ACCESS", "ADMINISTRATIVE_PRIVILEGES"],
+    "qbittorrent": ["PEER_TO_PEER", "DATA_EXFILTRATION_RISK"],
+    "docker desktop": ["CONTAINER_RUNTIME", "HIGH_PRIVILEGE"],
+    "wireshark": ["PACKET_CAPTURE", "SENSITIVE_DATA_ACCESS"],
+    "tor browser": ["ANONYMISING_NETWORK", "POLICY_BYPASS"],
+    "google chrome": ["BROWSER", "WEB_CONTENT"]
+  },
+  "weights": {
+    "untrusted_source": 30,
+    "outdated_version": 25,
+    "high_risk_capabilities": 25,
+    "department_mismatch": 10,
+    "suspicious_justification": 10
+  },
+  "mandatory_rejections": [
+    "BANNED_SOFTWARE",
+    "OUTDATED_CHROME",
+    "UNAUTHORIZED_SOURCE",
+    "DEPARTMENT_PROHIBITED"
+  ],
+  "manual_review_requirements": [
+    "UNKNOWN_SOFTWARE",
+    "UNVERIFIED_SOURCE",
+    "RESTRICTED_SOFTWARE",
+    "HIGH_RISK_SCORE",
+    "MEDIUM_RISK_SCORE",
+    "NETWORK_CAPTURE"
+  ],
+  "version_rules": {
+    "google chrome": {"minimum": "115"},
+    "visual studio code": {"latest_only": true}
+  }
+}
