@@ -97,8 +97,6 @@ Stop each service with `Ctrl+C` in its terminal.
 
 ## H. Screenshots or demo
 
-No screenshots are currently included in the repository. Run the application using the instructions above to view the live dashboard. The dashboard includes an overview, request submission, request history, pending reviews, request details and audit history, and the nine-scenario evaluation results.
-
 The nine official scenarios can also be evaluated from the project directory:
 
 ```powershell
