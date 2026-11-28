@@ -15,6 +15,13 @@ def test_health_and_request_persistence():
     assert fetched.status_code == 200
     assessed = client.post(f"/api/requests/{request_id}/assess")
     assert assessed.status_code == 200
+    result = assessed.json()["assessment"]
+    assert result["decision"] == "APPROVED"
+    assert result["reasons"]
+    assert "No mandatory policy rejection or manual-review condition was triggered." in result["reasons"]
+    dashboard = client.get("/api/dashboard/summary")
+    assert dashboard.status_code == 200
+    assert any(row["id"] == request_id and row["decision"] == "APPROVED" for row in dashboard.json()["recent_requests"])
 
 def test_authorised_override_preserves_audit_history():
     os.environ["REVIEWER_TOKEN"] = "dev-reviewer-token"
