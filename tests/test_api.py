@@ -36,9 +36,32 @@ def test_health_and_request_persistence(monkeypatch):
 def test_authorised_override_preserves_audit_history(monkeypatch):
     monkeypatch.setattr(assessment_service.intelligence, "verify", fake_intelligence)
     os.environ["REVIEWER_TOKEN"] = "dev-reviewer-token"
-    created = client.post("/api/requests", json={"employee_name": "Reviewer Employee", "department": "Engineering", "software_name": "Visual Studio Code", "version": "Latest", "installation_source": "Homebrew", "justification": "Required Python development editor."})
+    created = client.post("/api/requests", json={"employee_name": "Reviewer Employee", "department": "Sales", "software_name": "AnyDesk", "version": "Latest", "installation_source": "Homebrew", "justification": "Customer demo support requiring approved remote access."})
     request_id = created.json()["id"]
     assessed = client.post(f"/api/requests/{request_id}/assess")
     assert assessed.status_code == 200
+    assert assessed.json()["assessment"]["decision"] == "MANUAL_REVIEW"
+    review_payload = {
+        "reviewer_id": "security-reviewer",
+        "updated_decision": "APPROVED",
+        "override_reason": "Remote access verified against approved customer demo ticket SEC-123.",
+        "reviewer_token": "wrong-token",
+    }
+    unauthorized = client.post(f"/api/reviews/{request_id}/decision", json=review_payload)
+    assert unauthorized.status_code == 403
+
+    review_payload["reviewer_token"] = "dev-reviewer-token"
+    overridden = client.post(f"/api/reviews/{request_id}/decision", json=review_payload)
+    assert overridden.status_code == 200
+    assert overridden.json()["original_decision"] == "MANUAL_REVIEW"
+    assert overridden.json()["decision"] == "APPROVED"
+    persisted = client.get(f"/api/requests/{request_id}")
+    assert persisted.json()["assessment"]["decision"] == "APPROVED"
     audit_before = client.get(f"/api/requests/{request_id}/audit")
     assert audit_before.status_code == 200
+    audit = audit_before.json()
+    assert [entry["action"] for entry in audit] == ["ASSESSMENT_CREATED", "REVIEWER_OVERRIDE"]
+    assert audit[1]["previous_decision"] == "MANUAL_REVIEW"
+    assert audit[1]["new_decision"] == "APPROVED"
+    assert audit[1]["actor"] == "security-reviewer"
+    assert audit[1]["reason"] == review_payload["override_reason"]

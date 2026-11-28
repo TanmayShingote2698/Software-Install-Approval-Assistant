@@ -40,4 +40,16 @@ def test_all_official_scenarios():
         assert created.status_code == 201
         assessed = client.post(f"/api/requests/{created.json()['id']}/assess")
         assert assessed.status_code == 200
-        assert assessed.json()["assessment"]["decision"] == scenario["expected"], assessed.json()
+        request_id = created.json()["id"]
+        assessment = assessed.json()["assessment"]
+        assert assessment["decision"] == scenario["expected"], assessed.json()
+        assert 0 <= assessment["risk_score"] <= 100
+
+        persisted = client.get(f"/api/requests/{request_id}")
+        assert persisted.status_code == 200
+        assert persisted.json()["assessment"]["decision"] == scenario["expected"]
+        audit = client.get(f"/api/requests/{request_id}/audit")
+        assert audit.status_code == 200
+        assert len(audit.json()) == 1
+        assert audit.json()[0]["action"] == "ASSESSMENT_CREATED"
+        assert audit.json()[0]["new_decision"] == scenario["expected"]

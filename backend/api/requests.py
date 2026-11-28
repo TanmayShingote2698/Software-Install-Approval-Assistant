@@ -116,7 +116,12 @@ def request_audit(request_id: int, db: Session = Depends(get_db)):
     req = db.query(SoftwareRequest).filter(SoftwareRequest.id == request_id).first()
     if not req:
         raise HTTPException(status_code=404, detail="Request not found")
-    logs = db.query(AuditLog).filter(AuditLog.request_id == request_id).order_by(AuditLog.timestamp.asc()).all()
+    logs = (
+        db.query(AuditLog)
+        .filter(AuditLog.request_id == request_id)
+        .order_by(AuditLog.timestamp.asc(), AuditLog.id.asc())
+        .all()
+    )
     return [{
         "id": l.id,
         "action": l.action,

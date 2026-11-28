@@ -47,6 +47,22 @@ class OverrideCreate(BaseModel):
     override_reason: str = Field(min_length=20, max_length=2000)
     reviewer_token: str = Field(min_length=1)
 
+    @field_validator("reviewer_id")
+    @classmethod
+    def valid_reviewer_id(cls, value: str):
+        value = value.strip()
+        if len(value) < 2:
+            raise ValueError("Reviewer ID must contain at least 2 non-whitespace characters")
+        return value
+
+    @field_validator("override_reason")
+    @classmethod
+    def meaningful_override_reason(cls, value: str):
+        value = value.strip()
+        if len(value) < 20:
+            raise ValueError("Override reason must contain at least 20 non-whitespace characters")
+        return value
+
     @field_validator("updated_decision")
     @classmethod
     def valid_decision(cls, value: str):
