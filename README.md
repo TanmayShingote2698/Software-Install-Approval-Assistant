@@ -117,13 +117,15 @@ The policy engine makes the final decision independently of the score. Banned so
 
 ### Data and review workflow
 
-SQLite stores software requests, assessments, audit entries, and reviewer overrides. Reviewers must provide an authorised demo token, reviewer ID, decision, and meaningful reason. Production deployments should replace the demo token with organisation SSO and role-based access control.
+SQLite stores software requests, assessments, audit entries, and reviewer overrides. Reviewers must provide a configured reviewer token, reviewer ID, decision, and meaningful reason. No reviewer token is enabled by default; configure a private `REVIEWER_TOKEN` for local use. Production deployments should replace this shared-token mechanism with organisation SSO and role-based access control.
 
 ### External intelligence and limitations
 
 Each assessment of software already present in the local registry queries the NIST National Vulnerability Database (NVD) CVE API using only that registered product name; employee-supplied versions, justifications, and unregistered software names are not sent externally. CVSS scores from returned keyword candidates add quantified risk and appear with their CVE IDs in the evidence. Any candidate requires human review. NVD keyword matches are indicators only; they do not prove that a CVE applies to a particular package or version. No matches do not prove software is vulnerability-free. If the NVD service is unavailable, the assessment adds risk and requires manual review. Results are cached in memory for 15 minutes by default (`INTELLIGENCE_CACHE_TTL_SECONDS`); an optional `NVD_API_KEY` raises the NVD request rate limit. Configure `INTELLIGENCE_TIMEOUT_SECONDS` to adjust the request timeout.
 
-Installation-source allowlisting and software identity still use the local organisation policy; the system does not yet verify installer signatures or vendor download URLs. SQLite and reviewer-token authentication are intended for local assessment use, not production-scale deployment.
+Approved requests can be re-checked from Request Details against the current NVD data; refreshes replace the active assessment and retain the prior decision in the audit trail. The in-memory NVD cache lasts 15 minutes by default, so data is not continuously streamed.
+
+Installation-source allowlisting and software identity still use the local organisation policy; the system does not yet verify installer signatures or vendor download URLs. SQLite and shared-token authentication are intended for local assessment use, not production-scale deployment. A production rollout still needs SSO/RBAC, a managed database, TLS, operational monitoring, and integration with the company device-management workflow.
 
 ### Tests
 

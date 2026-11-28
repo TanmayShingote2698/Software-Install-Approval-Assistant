@@ -35,6 +35,10 @@ def test_reviewer_token_uses_constant_comparison():
     assert verify_reviewer_token("expected-token")
     assert not verify_reviewer_token("wrong-token")
 
+def test_reviewer_token_fails_closed_when_unconfigured(monkeypatch):
+    monkeypatch.delenv("REVIEWER_TOKEN", raising=False)
+    assert not verify_reviewer_token("dev-reviewer-token")
+
 def test_invalid_policy_loads_fail_closed(tmp_path, monkeypatch):
     invalid = tmp_path / "invalid.json"
     invalid.write_text("{}", encoding="utf-8")

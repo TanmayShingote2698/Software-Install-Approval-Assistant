@@ -65,3 +65,38 @@ def test_authorised_override_preserves_audit_history(monkeypatch):
     assert audit[1]["new_decision"] == "APPROVED"
     assert audit[1]["actor"] == "security-reviewer"
     assert audit[1]["reason"] == review_payload["override_reason"]
+
+def test_reassessment_records_decision_change(monkeypatch):
+    monkeypatch.setattr(assessment_service.intelligence, "verify", fake_intelligence)
+    created = client.post("/api/requests", json={
+        "employee_name": "Recheck Employee",
+        "department": "Engineering",
+        "software_name": "Visual Studio Code",
+        "version": "Latest",
+        "installation_source": "Homebrew",
+        "justification": "Required for current engineering work.",
+    })
+    request_id = created.json()["id"]
+    first = client.post(f"/api/requests/{request_id}/assess")
+    assert first.json()["assessment"]["decision"] == "APPROVED"
+
+    def newly_vulnerable_intelligence(software_name, source, version):
+        return {
+            "status": "VERIFIED",
+            "official_source": True,
+            "evidence": ["NVD returned a new CVE candidate."],
+            "vulnerability_status": "AVAILABLE",
+            "vulnerabilities": [{"id": "CVE-2026-5678", "cvss": 9.0}],
+        }
+
+    monkeypatch.setattr(
+        assessment_service.intelligence,
+        "verify",
+        newly_vulnerable_intelligence,
+    )
+    refreshed = client.post(f"/api/requests/{request_id}/assess")
+    assert refreshed.json()["assessment"]["decision"] == "MANUAL_REVIEW"
+    audit = client.get(f"/api/requests/{request_id}/audit").json()
+    assert [entry["action"] for entry in audit] == ["ASSESSMENT_CREATED", "ASSESSMENT_REFRESHED"]
+    assert audit[1]["previous_decision"] == "APPROVED"
+    assert audit[1]["new_decision"] == "MANUAL_REVIEW"

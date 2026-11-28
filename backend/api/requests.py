@@ -81,6 +81,7 @@ def assess_request(request_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Request not found")
     try:
         assessment = req.assessment
+        previous_decision = assessment.decision if assessment else None
         if assessment:
             db.delete(assessment)
             db.flush()
@@ -100,7 +101,15 @@ def assess_request(request_id: int, db: Session = Depends(get_db)):
         )
         db.add(assessment)
         from ..services.audit_service import AuditService
-        AuditService.record(db, req.id, "ASSESSMENT_CREATED", None, result["decision"], "deterministic-engine")
+        action = "ASSESSMENT_REFRESHED" if previous_decision else "ASSESSMENT_CREATED"
+        AuditService.record(
+            db,
+            req.id,
+            action,
+            previous_decision,
+            result["decision"],
+            "deterministic-engine",
+        )
         db.commit()
         db.refresh(req)
         return request_dict(req)

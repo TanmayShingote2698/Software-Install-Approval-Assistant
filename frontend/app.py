@@ -397,6 +397,15 @@ elif page == "Request Details":
         audit = api("GET", f"/api/requests/{int(request_id)}/audit")
         if row:
             assessment = row.get("assessment") or {}
+            if assessment.get("decision") == "APPROVED":
+                st.caption("Re-checking can change an approval if current vulnerability data has changed.")
+                if st.button("Re-check approval against current threat data", use_container_width=True):
+                    refreshed = api("POST", f"/api/requests/{int(request_id)}/assess")
+                    if refreshed:
+                        row = refreshed
+                        assessment = row.get("assessment") or {}
+                        audit = api("GET", f"/api/requests/{int(request_id)}/audit")
+                        st.success(f"Request re-checked: {assessment['decision']}")
             st.markdown("### Software request")
             render_table([
                 {"Request field": "Employee", "Value": row["employee_name"]},
